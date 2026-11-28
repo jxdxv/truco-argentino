@@ -973,12 +973,14 @@ body:not(.in-game){height:auto;min-height:100vh;min-height:100dvh;overflow:auto}
 }
 #playerHand .card:not(.disabled){filter:brightness(1) saturate(1)}
 
-/* Marcador compacto: tanteador arriba de PARTIDA A y sin rótulos de malas/buenas */
+/* Marcador compacto con indicador de malas/buenas debajo de cada tanteador */
 .scorebar{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;align-items:center!important}
 .score-side{min-width:0!important}.score-side .score-name{max-width:clamp(48px,15vw,150px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:.04em!important}
 .center-score{display:flex;flex-direction:column;align-items:center;gap:3px;letter-spacing:.16em!important}
-.score-line{display:flex;align-items:center;justify-content:center;gap:10px;color:#f1d79b;font:700 clamp(19px,2.5vw,27px) Georgia,serif;line-height:1.05;letter-spacing:.06em;font-variant-numeric:tabular-nums}
-.score-separator{opacity:.65;font-size:.78em}
+.score-line{display:flex;align-items:flex-start;justify-content:center;gap:10px;color:#f1d79b;font:700 clamp(19px,2.5vw,27px) Georgia,serif;line-height:1.05;letter-spacing:.06em;font-variant-numeric:tabular-nums}
+.score-number-wrap{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:1.2em}
+.score-zone{font:700 7px/1 Arial,sans-serif;color:#555b55;letter-spacing:.08em;white-space:nowrap;transition:color .2s ease,text-shadow .2s ease}.score-zone.is-malas{color:#c45b55;text-shadow:0 0 4px rgba(210,55,48,.48),0 0 8px rgba(210,55,48,.2)}.score-zone.is-buenas{color:#70c77d;text-shadow:0 0 4px rgba(66,210,92,.48),0 0 8px rgba(66,210,92,.2)}
+.score-separator{opacity:.65;font-size:.78em;margin-top:1px}
 .score-tracks{display:flex;align-items:center;gap:9px}
 .score-tracks .score-track{margin-top:0}
 .score-side .avatar{overflow:hidden;flex:0 0 auto}
@@ -1025,6 +1027,8 @@ body:not(.in-game){height:auto;min-height:100vh;min-height:100dvh;overflow:auto}
 .history-hand{padding:8px 9px;border-left:2px solid rgba(214,187,124,.65);background:rgba(255,255,255,.035);color:#c5d1c6;font-size:10px;line-height:1.55;overflow-wrap:anywhere}
 .history-hand strong{color:#f0dfb2}
 .rematch-btn{display:block;width:100%;margin-top:9px;padding:10px 14px;border:1px solid rgba(230,207,154,.55);border-radius:8px;background:linear-gradient(180deg,#f0d99d,#c49d55);color:#1d261d;font-size:11px;font-weight:900;letter-spacing:.08em;box-shadow:0 3px 12px #0003}
+.rematch-btn[hidden]{display:none!important}
+.rematch-btn:not([hidden]){display:block}
 .rematch-btn:hover:not(:disabled){filter:brightness(1.08);transform:translateY(-1px)}
 .rematch-btn:disabled{opacity:.62;cursor:wait}
 .rematch-prompt{position:fixed;inset:0;z-index:30000;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.78);backdrop-filter:blur(5px)}
@@ -2374,7 +2378,7 @@ body :where(h1,h2,h3,h4,h5,h6,p,span,div,label,button,small,strong,b,em,i,li,a,o
   </header>
   <section class="scorebar">
     <div class="score-side"><div class="avatar" id="youScoreAvatar">TÚ</div><div class="score-name" id="youScoreName">VOS</div></div>
-    <div class="center-score"><div class="score-line"><span id="scoreYou">0</span><span class="score-separator">—</span><span id="scoreAI">0</span></div><div id="targetLabel">PARTIDA A 30</div><div class="score-tracks"><div class="score-track" id="trackYou"></div><div class="score-track right" id="trackAI"></div></div></div>
+    <div class="center-score"><div class="score-line"><span class="score-number-wrap"><span id="scoreYou">0</span><small class="score-zone" id="scoreYouZone">(MALAS)</small></span><span class="score-separator">—</span><span class="score-number-wrap"><span id="scoreAI">0</span><small class="score-zone" id="scoreAIZone">(MALAS)</small></span></div><div id="targetLabel">PARTIDA A 30</div><div class="score-tracks"><div class="score-track" id="trackYou"></div><div class="score-track right" id="trackAI"></div></div></div>
     <div class="score-side right"><div class="score-name" id="opponentScoreName">LA IA</div><div class="avatar" id="opponentScoreAvatar">IA</div></div>
   </section>
   <section class="event-strip" aria-live="polite">
@@ -2932,6 +2936,7 @@ function scoreTrack(score){return Array.from({length:state.targetPoints},(_,i)=>
 function renderScore(){
  const you=state.scores[0],opp=state.scores[1];
  $('scoreYou').textContent=you;$('scoreAI').textContent=opp;
+ const youZone=$('scoreYouZone'),oppZone=$('scoreAIZone');youZone.textContent=you>=15?'(BUENAS)':'(MALAS)';oppZone.textContent=opp>=15?'(BUENAS)':'(MALAS)';youZone.classList.toggle('is-buenas',you>=15);youZone.classList.toggle('is-malas',you<15);oppZone.classList.toggle('is-buenas',opp>=15);oppZone.classList.toggle('is-malas',opp<15);
  $('trackYou').innerHTML=scoreTrack(you);$('trackAI').innerHTML=scoreTrack(opp);
  const localName=localPlayerName(),opponentName=isMultiplayer()?(multiplayerOpponentName||'RIVAL'):'LA IA';
  const nameYou=$('youScoreName'),nameOpp=$('opponentScoreName');
@@ -3850,7 +3855,7 @@ function showOverlay(kicker,title,desc,button,fn){
  if(outcome.includes('GANASTE')||outcome.toLowerCase().includes('la mano es tuya'))playProceduralSound('matchWin');
  else if(outcome.includes('GANÓ LA IA')||outcome.includes('IA se lleva la mano')||(isMultiplayer()&&(outcome.toUpperCase().includes('GANÓ')||outcome.toUpperCase().includes('LA MANO ES DE'))))playProceduralSound('matchLose');
  $('resultKicker').textContent=kicker;$('resultTitle').textContent=title;$('resultDesc').textContent=desc;
- const finalMatch=String(kicker||'').includes('PARTIDA TERMINADA'),rematchButton=$('rematchBtn');if(rematchButton){rematchButton.hidden=!finalMatch;rematchButton.disabled=false;rematchButton.textContent=isMultiplayer()?'PEDIR REVANCHA':'REVANCHA';}
+ const finalMatch=!!(state&&state.gameOver)||String(kicker||'').toUpperCase().includes('PARTIDA TERMINADA'),rematchButton=$('rematchBtn');if(rematchButton){rematchButton.hidden=!finalMatch;rematchButton.disabled=false;rematchButton.textContent=isMultiplayer()?'PEDIR REVANCHA':'REVANCHA';rematchButton.setAttribute('aria-hidden',finalMatch?'false':'true');}
  const handPoints=getHandPointBreakdown(),handPointsPanel=$('resultHandPoints');
  if(handPointsPanel){
   handPointsPanel.hidden=!handPoints;
