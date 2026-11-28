@@ -2398,6 +2398,88 @@ body :where(h1,h2,h3,h4,h5,h6,p,span,div,label,button,small,strong,b,em,i,li,a,o
  .table-mid.table-card-rows{transform:translateY(16px)!important;}
 }
 </style>
+
+<style id="played-cards-natural-overlap-final">
+/* Las cartas jugadas no quedan recortadas por el paño ni por sus filas. */
+.table-wrap > .felt,
+#felt,
+.table-mid.table-card-rows,
+.table-card-rows .play-column,
+.table-card-rows .play-slot{
+  overflow:visible!important;
+}
+/* Las filas se acercan lo suficiente para permitir un leve solapamiento. */
+.table-mid.table-card-rows{
+  gap:clamp(-12px,-1.4vh,-7px)!important;
+}
+.table-card-rows .opponent-row{
+  position:relative!important;
+  z-index:2!important;
+}
+.table-card-rows .player-row{
+  position:relative!important;
+  z-index:3!important;
+}
+.table-card-rows .play-slot>.played-card{
+  position:relative!important;
+  transform-origin:50% 88%!important;
+}
+/* Pequeñas diferencias de inclinación y altura: aspecto de cartas apoyadas a mano. */
+.table-card-rows .play-slot>.played-card:nth-child(1){transform:translateY(1px) rotate(-2.1deg)!important;}
+.table-card-rows .play-slot>.played-card:nth-child(2){transform:translateY(-1px) rotate(.8deg)!important;}
+.table-card-rows .play-slot>.played-card:nth-child(3){transform:translateY(2px) rotate(1.8deg)!important;}
+.table-card-rows .opponent-row .play-slot>.played-card:nth-child(1){transform:translateY(2px) rotate(-1.6deg)!important;}
+.table-card-rows .opponent-row .play-slot>.played-card:nth-child(2){transform:translateY(-2px) rotate(1.2deg)!important;}
+.table-card-rows .opponent-row .play-slot>.played-card:nth-child(3){transform:translateY(1px) rotate(2.2deg)!important;}
+</style>
+
+
+<style id="responsive-played-cards-final-tuning">
+/* PC: zoom de cartas fijo al 90%, sin reducir el resto de la interfaz. */
+@media(min-width:761px){
+ .hand-cards .card,.table-card-rows .play-slot>.played-card{zoom:.9!important;}
+}
+/* Imperfección procedural por carta: se conserva durante toda la baza. */
+.table-card-rows .play-slot>.played-card{
+ transform:translateY(var(--card-jitter-y,0px)) rotate(var(--card-jitter-rot,0deg))!important;
+ transform-origin:50% 88%!important;
+}
+/* La zona de cartas jugadas puede solaparse y siempre queda por encima de la mesa. */
+.table-card-rows{overflow:visible!important;}
+.table-card-rows .opponent-row,.table-card-rows .player-row{overflow:visible!important;}
+.table-card-rows .opponent-row{z-index:2!important;}
+.table-card-rows .player-row{z-index:3!important;}
+/* Se elimina el registro textual de la mesa: quedan las cartas y las opciones. */
+.bottom-area .log{display:none!important;}
+@media(max-width:760px){
+ .hand-cards .card,.table-card-rows .play-slot>.played-card{zoom:1!important;}
+ .table-mid.table-card-rows{
+  inset:80px 3% 8px!important;
+  width:94%!important;
+  gap:clamp(2px,.7vh,5px)!important;
+  justify-content:center!important;
+ }
+ .table-card-rows .play-column{min-height:0!important;gap:0!important;}
+ .table-card-rows .play-slot{
+  height:clamp(82px,22vw,108px)!important;
+  min-height:0!important;
+  gap:0!important;
+ }
+ .table-card-rows .play-slot>.played-card{
+  width:clamp(46px,13vw,64px)!important;
+  max-height:clamp(72px,20vw,104px)!important;
+  flex-basis:clamp(46px,13vw,64px)!important;
+ }
+ .bottom-area{row-gap:12px!important;padding-top:10px!important;}
+ .controls{margin-top:5px!important;position:relative;z-index:1;}
+}
+@media(max-width:390px){
+ .table-mid.table-card-rows{inset:76px 2% 6px!important;gap:2px!important;}
+ .table-card-rows .play-slot{height:clamp(78px,23vw,94px)!important;}
+ .table-card-rows .play-slot>.played-card{width:clamp(44px,13.5vw,54px)!important;max-height:clamp(68px,20vw,86px)!important;flex-basis:clamp(44px,13.5vw,54px)!important;}
+}
+</style>
+
 </head>
 <body>
 <div id="assetPreloader" role="status" aria-live="polite">
@@ -3184,6 +3266,11 @@ function syncPlayedSlot(player){
    const template=document.createElement('template');
    template.innerHTML=cardMarkup(card,{cls:'played-card from-'+(player===localPlayer?'you':'ai'),tilt:player===localPlayer?-2:2});
    el=template.content.firstElementChild;
+   // Imperfección procedural: cada carta recibe una inclinación y altura propias al jugarse.
+   const jitterY=(Math.random()*5-2.5).toFixed(2);
+   const jitterRot=(Math.random()*5.2-2.6).toFixed(2);
+   el.style.setProperty('--card-jitter-y',`${jitterY}px`);
+   el.style.setProperty('--card-jitter-rot',`${jitterRot}deg`);
   }
   keep.add(el);el.dataset.playedIndex=String(index);ordered.push(el);
  });
