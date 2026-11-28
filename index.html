@@ -2480,6 +2480,93 @@ body :where(h1,h2,h3,h4,h5,h6,p,span,div,label,button,small,strong,b,em,i,li,a,o
 }
 </style>
 
+
+<style id="card-size-and-animation-refinement-2026-11">
+/* PC: cartas de mano y jugadas un poco mayores; se conserva el zoom global bloqueado al 90%. */
+@media(min-width:761px){
+ .hand-cards .card{
+  width:clamp(88px,8.9vw,110px)!important;
+  height:clamp(134px,12.7vw,166px)!important;
+  flex:0 0 auto!important;
+ }
+ .table-card-rows .play-slot>.played-card{
+  width:clamp(47px,6.35vw,83px)!important;
+  height:auto!important;
+  max-height:none!important;
+  aspect-ratio:5/7.7!important;
+  flex:0 0 clamp(47px,6.35vw,83px)!important;
+ }
+ /* El reverso de reparto coincide con la carta final, evitando el salto de tamaño al terminar el giro. */
+ .deal-player-back{
+  width:clamp(88px,8.9vw,110px)!important;
+  height:clamp(134px,12.7vw,166px)!important;
+  zoom:.9!important;
+ }
+}
+/* Las cartas conservan siempre su proporción: ni flexbox ni el alto de la fila pueden aplastarlas. */
+.table-card-rows .play-slot>.played-card{
+ box-sizing:border-box!important;
+ height:auto!important;
+ min-height:0!important;
+ max-height:none!important;
+ aspect-ratio:5/7.7!important;
+ flex-shrink:0!important;
+ object-fit:fill!important;
+}
+.table-card-rows .play-slot>.played-card>img{
+ width:100%!important;height:100%!important;object-fit:fill!important;
+}
+/* Contenedores y caras 3D con dimensiones estables durante toda la animación. */
+.true-card-flip{
+ box-sizing:border-box!important;
+ flex:0 0 auto!important;
+ overflow:visible!important;
+ transform-style:preserve-3d!important;
+}
+.true-card-flip .true-card-back,
+.true-card-flip .true-card-front{
+ box-sizing:border-box!important;
+ width:100%!important;height:100%!important;
+ min-width:100%!important;min-height:100%!important;
+ overflow:hidden!important;
+ backface-visibility:hidden!important;
+ -webkit-backface-visibility:hidden!important;
+}
+.true-card-flip .true-card-back img,
+.true-card-flip .true-card-front img{
+ display:block!important;width:100%!important;height:100%!important;
+ object-fit:fill!important;
+}
+.deal-player-back,#playerHand,.ai-backs{overflow:visible!important;}
+@media(max-width:760px){
+ /* En celular: más grandes y más separados horizontalmente, usando las tres columnas fijas. */
+ .table-mid.table-card-rows{
+  inset:76px 1.5% 18px!important;
+  width:97%!important;
+ }
+ .table-card-rows .play-slot{
+  height:clamp(104px,27vw,132px)!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  column-gap:clamp(5px,2vw,12px)!important;
+ }
+ .table-card-rows .play-slot>.played-card{
+  width:clamp(54px,16vw,72px)!important;
+  height:auto!important;
+  max-height:none!important;
+  aspect-ratio:5/7.7!important;
+  flex:0 0 clamp(54px,16vw,72px)!important;
+ }
+}
+@media(max-width:390px){
+ .table-mid.table-card-rows{inset:73px 1% 16px!important;width:98%!important;}
+ .table-card-rows .play-slot{height:clamp(100px,28vw,116px)!important;column-gap:clamp(4px,1.5vw,8px)!important;}
+ .table-card-rows .play-slot>.played-card{
+  width:clamp(50px,15.5vw,62px)!important;
+  flex-basis:clamp(50px,15.5vw,62px)!important;
+ }
+}
+</style>
+
 </head>
 <body>
 <div id="assetPreloader" role="status" aria-live="polite">
