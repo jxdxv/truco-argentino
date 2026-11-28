@@ -2567,6 +2567,55 @@ body :where(h1,h2,h3,h4,h5,h6,p,span,div,label,button,small,strong,b,em,i,li,a,o
 }
 </style>
 
+
+<style id="latest-hand-and-mobile-table-card-adjustments">
+/* PC: las cartas que aún están en la mano quedan apenas más pequeñas. */
+@media(min-width:761px){
+ .hand-cards .card{
+  width:clamp(82px,8.2vw,102px)!important;
+  height:clamp(126px,12vw,154px)!important;
+ }
+}
+/* Celular: cartas jugadas más grandes, cercanas entre sí y centradas un poco más abajo. */
+@media(max-width:760px){
+ .table-mid.table-card-rows{
+  inset:94px 1.5% 0!important;
+  width:97%!important;
+  gap:clamp(-10px,-2vh,-6px)!important;
+  justify-content:center!important;
+ }
+ .table-card-rows .play-column{
+  width:100%!important;
+  min-height:0!important;
+ }
+ .table-card-rows .play-slot{
+  height:clamp(116px,31vw,132px)!important;
+  grid-template-columns:repeat(3,clamp(62px,18vw,76px))!important;
+  justify-content:center!important;
+  column-gap:clamp(3px,.8vw,6px)!important;
+ }
+ .table-card-rows .play-slot>.played-card{
+  width:clamp(62px,18vw,76px)!important;
+  max-height:none!important;
+  height:auto!important;
+  aspect-ratio:5/7.7!important;
+  flex:0 0 clamp(62px,18vw,76px)!important;
+ }
+}
+@media(max-width:390px){
+ .table-mid.table-card-rows{inset:88px 1% 0!important;width:98%!important;gap:-8px!important;}
+ .table-card-rows .play-slot{
+  height:clamp(108px,30vw,118px)!important;
+  grid-template-columns:repeat(3,clamp(57px,17vw,66px))!important;
+  column-gap:clamp(3px,.8vw,5px)!important;
+ }
+ .table-card-rows .play-slot>.played-card{
+  width:clamp(57px,17vw,66px)!important;
+  flex-basis:clamp(57px,17vw,66px)!important;
+ }
+}
+</style>
+
 </head>
 <body>
 <div id="assetPreloader" role="status" aria-live="polite">
