@@ -1006,6 +1006,36 @@ body:not(.in-game){height:auto;min-height:100vh;min-height:100dvh;overflow:auto}
 .room-delete-btn:hover{background:rgba(150,40,28,.42)}
 @media(hover:none){.room-delete-btn{opacity:1;pointer-events:auto}}
 
+
+/* Historial, estadísticas por modo y revancha. */
+.stats-card{width:min(900px,100%);max-height:min(92vh,860px)}
+.stats-mode-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;align-items:start}
+.stats-mode-card{min-width:0;padding:15px;border:1px solid rgba(229,209,161,.22);border-radius:11px;background:rgba(0,0,0,.12)}
+.stats-mode-title{margin:0 0 12px;color:#f1d79b;font:800 15px Georgia,serif;letter-spacing:.12em}
+.stats-mode-card .stats-sub{font-size:10px}
+.history-section{margin-top:19px;padding-top:16px;border-top:1px solid rgba(229,209,161,.22)}
+.history-section-title{margin-bottom:11px;color:#f1d79b;font:800 14px Georgia,serif;letter-spacing:.12em}
+.history-list{display:grid;gap:11px}
+.history-empty{padding:16px;border:1px dashed rgba(229,209,161,.23);border-radius:9px;color:#9fb2a4;text-align:center;font-size:11px}
+.history-match{padding:14px;border:1px solid rgba(229,209,161,.2);border-radius:10px;background:rgba(0,0,0,.17)}
+.history-vs{font:800 21px Georgia,serif;line-height:1.25;color:#f5e5b6;letter-spacing:.035em;overflow-wrap:anywhere}
+.history-meta{margin-top:5px;color:#9db2a3;font-size:10px;line-height:1.55}
+.history-summary{margin:9px 0 10px;color:#e6d7ad;font-size:11px;font-weight:700;line-height:1.6}
+.history-hands{display:grid;gap:6px}
+.history-hand{padding:8px 9px;border-left:2px solid rgba(214,187,124,.65);background:rgba(255,255,255,.035);color:#c5d1c6;font-size:10px;line-height:1.55;overflow-wrap:anywhere}
+.history-hand strong{color:#f0dfb2}
+.rematch-btn{display:block;width:100%;margin-top:9px;padding:10px 14px;border:1px solid rgba(230,207,154,.55);border-radius:8px;background:linear-gradient(180deg,#f0d99d,#c49d55);color:#1d261d;font-size:11px;font-weight:900;letter-spacing:.08em;box-shadow:0 3px 12px #0003}
+.rematch-btn:hover:not(:disabled){filter:brightness(1.08);transform:translateY(-1px)}
+.rematch-btn:disabled{opacity:.62;cursor:wait}
+.rematch-prompt{position:fixed;inset:0;z-index:30000;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.78);backdrop-filter:blur(5px)}
+.rematch-prompt.show{display:flex}
+.rematch-prompt-card{width:min(390px,100%);padding:24px;border:1px solid rgba(229,201,139,.55);border-radius:15px;background:linear-gradient(145deg,#04420f,#091f18);box-shadow:0 25px 80px #000b;text-align:center;color:#f5f1e7;animation:rise .25s ease}
+.rematch-prompt-kicker{color:#d0b879;font-size:9px;letter-spacing:.22em}
+.rematch-prompt-title{margin:8px 0;color:#f5e5b6;font:800 26px Georgia,serif}
+.rematch-prompt-text{margin:0 0 17px;color:#c0cec1;font-size:13px;line-height:1.6}
+.rematch-prompt-actions{display:grid;gap:8px}
+.rematch-decline-btn{padding:9px 12px;border:1px solid rgba(230,207,154,.3);border-radius:7px;background:rgba(255,255,255,.06);color:#e6dfca;font-size:10px;font-weight:800;letter-spacing:.08em}
+@media(max-width:680px){.stats-mode-grid{grid-template-columns:1fr}.stats-card{width:min(560px,100%);padding:18px}.history-vs{font-size:18px}}
 </style>
 
 <style id="multiplayer-menu-styles">
@@ -2224,6 +2254,10 @@ body :where(h1,h2,h3,h4,h5,h6,p,span,div,label,button,small,strong,b,em,i,li,a,o
   -webkit-clip-path:none!important;
 }
 </style>
+<style id="wood-frame-first-paint-guard">
+/* Evita mostrar el marco antes de que estén calculadas sus ocho piezas y el SVG. */
+.wood-frame.wood-frame-preparing{visibility:hidden!important;}
+</style>
 
 </head>
 <body>
@@ -2289,20 +2323,47 @@ body :where(h1,h2,h3,h4,h5,h6,p,span,div,label,button,small,strong,b,em,i,li,a,o
 <div class="stats-overlay" id="statsOverlay" aria-hidden="true">
  <section class="stats-card" role="dialog" aria-modal="true" aria-labelledby="statsTitle">
   <div class="stats-head"><div class="stats-title" id="statsTitle">TUS ESTADÍSTICAS</div><button class="stats-close-x" id="statsCloseX" type="button" aria-label="Cerrar">×</button></div>
-  <div class="stats-grid">
-   <div class="stats-item"><span>Partidas jugadas</span><b id="statMatches">0</b></div>
-   <div class="stats-item"><span>Porcentaje de victorias</span><b id="statWinRate">0%</b></div>
-   <div class="stats-item"><span>Partidas ganadas</span><b id="statWins">0</b></div>
-   <div class="stats-item"><span>Partidas perdidas</span><b id="statLosses">0</b></div>
-   <div class="stats-item"><span>Manos ganadas</span><b id="statHandsWon">0</b></div>
-   <div class="stats-item"><span>Manos perdidas</span><b id="statHandsLost">0</b></div>
+  <div class="stats-mode-grid">
+   <section class="stats-mode-card">
+    <div class="stats-mode-title">VS. IA</div>
+    <div class="stats-grid">
+     <div class="stats-item"><span>Partidas jugadas</span><b id="aiStatMatches">0</b></div>
+     <div class="stats-item"><span>Porcentaje de victorias</span><b id="aiStatWinRate">0%</b></div>
+     <div class="stats-item"><span>Partidas ganadas</span><b id="aiStatWins">0</b></div>
+     <div class="stats-item"><span>Partidas perdidas</span><b id="aiStatLosses">0</b></div>
+     <div class="stats-item"><span>Manos ganadas</span><b id="aiStatHandsWon">0</b></div>
+     <div class="stats-item"><span>Manos perdidas</span><b id="aiStatHandsLost">0</b></div>
+    </div>
+    <div class="stats-sub">
+     Puntos obtenidos: <b id="aiStatPointsFor">0</b> · Puntos recibidos: <b id="aiStatPointsAgainst">0</b><br>
+     Trucos cantados (vos / IA): <b id="aiStatTrucoCalls">0 / 0</b><br>
+     Envidos cantados (vos / IA): <b id="aiStatEnvidoCalls">0 / 0</b><br>
+     Racha actual: <b id="aiStatStreak">0</b> · Mejor racha: <b id="aiStatBestStreak">0</b>
+    </div>
+   </section>
+   <section class="stats-mode-card">
+    <div class="stats-mode-title">MULTIJUGADOR</div>
+    <div class="stats-grid">
+     <div class="stats-item"><span>Partidas jugadas</span><b id="mpStatMatches">0</b></div>
+     <div class="stats-item"><span>Porcentaje de victorias</span><b id="mpStatWinRate">0%</b></div>
+     <div class="stats-item"><span>Partidas ganadas</span><b id="mpStatWins">0</b></div>
+     <div class="stats-item"><span>Partidas perdidas</span><b id="mpStatLosses">0</b></div>
+     <div class="stats-item"><span>Manos ganadas</span><b id="mpStatHandsWon">0</b></div>
+     <div class="stats-item"><span>Manos perdidas</span><b id="mpStatHandsLost">0</b></div>
+    </div>
+    <div class="stats-sub">
+     Puntos obtenidos: <b id="mpStatPointsFor">0</b> · Puntos recibidos: <b id="mpStatPointsAgainst">0</b><br>
+     Trucos cantados (vos / rival): <b id="mpStatTrucoCalls">0 / 0</b><br>
+     Envidos cantados (vos / rival): <b id="mpStatEnvidoCalls">0 / 0</b><br>
+     Racha actual: <b id="mpStatStreak">0</b> · Mejor racha: <b id="mpStatBestStreak">0</b>
+    </div>
+   </section>
   </div>
-  <div class="stats-sub">
-   Puntos obtenidos: <b id="statPointsFor">0</b> · Puntos recibidos: <b id="statPointsAgainst">0</b><br>
-   Trucos cantados (vos / IA): <b id="statTrucoCalls">0</b> · Envidos cantados (vos / IA): <b id="statEnvidoCalls">0</b><br>
-   Racha actual: <b id="statStreak">0</b> · Mejor racha: <b id="statBestStreak">0</b>
+  <p class="stats-note" id="statsLegacyNote">Las estadísticas se guardan localmente en este navegador y dispositivo.</p>
+  <div class="history-section">
+   <div class="history-section-title">HISTORIAL COMPLETO DE PARTIDAS</div>
+   <div class="history-list" id="historyList"><div class="history-empty">Todavía no hay partidas finalizadas.</div></div>
   </div>
-  <p class="stats-note">Tus estadísticas se guardan localmente en este navegador y dispositivo.</p>
   <button class="stats-back" id="statsClose" type="button">VOLVER</button>
  </section>
 </div>
@@ -2357,7 +2418,18 @@ body :where(h1,h2,h3,h4,h5,h6,p,span,div,label,button,small,strong,b,em,i,li,a,o
   </main>
   <footer class="footer"><span><b>TRUCO CRIOLLO</b> · Reglas argentinas clásicas</span><span>SVG locales → CDN de respaldo → cartas CSS · anuncios solo texto · VS. IA sin conexión</span></footer>
 </div>
-<div class="overlay" id="overlay"><div class="result-card"><div class="result-kicker" id="resultKicker">FIN DE LA MANO</div><div class="result-title" id="resultTitle">¡Bien jugado!</div><div class="result-hand-points" id="resultHandPoints" hidden aria-live="polite"><div class="result-points-numbers"><span id="resultYouPoints">0</span><b aria-hidden="true">×</b><span id="resultRivalPoints">0</span></div><div class="result-points-totals"><span id="resultYouTotal">(0)</span><span aria-hidden="true"></span><span id="resultRivalTotal">(0)</span></div></div><div class="result-desc" id="resultDesc"></div><button class="new-btn" id="overlayButton">CONTINUAR</button></div></div>
+<div class="overlay" id="overlay"><div class="result-card"><div class="result-kicker" id="resultKicker">FIN DE LA MANO</div><div class="result-title" id="resultTitle">¡Bien jugado!</div><div class="result-hand-points" id="resultHandPoints" hidden aria-live="polite"><div class="result-points-numbers"><span id="resultYouPoints">0</span><b aria-hidden="true">×</b><span id="resultRivalPoints">0</span></div><div class="result-points-totals"><span id="resultYouTotal">(0)</span><span aria-hidden="true"></span><span id="resultRivalTotal">(0)</span></div></div><div class="result-desc" id="resultDesc"></div><button class="new-btn" id="overlayButton">CONTINUAR</button><button class="rematch-btn" id="rematchBtn" type="button" hidden>REVANCHA</button></div></div>
+<div class="rematch-prompt" id="mpRematchPrompt" aria-hidden="true">
+ <section class="rematch-prompt-card" role="dialog" aria-modal="true" aria-labelledby="mpRematchPromptTitle">
+  <div class="rematch-prompt-kicker">MULTIJUGADOR</div>
+  <div class="rematch-prompt-title" id="mpRematchPromptTitle">REVANCHA</div>
+  <p class="rematch-prompt-text" id="mpRematchPromptText">Un rival quiere jugar otra partida.</p>
+  <div class="rematch-prompt-actions">
+   <button class="new-btn" id="mpRematchAccept" type="button">ACEPTAR Y JUGAR</button>
+   <button class="rematch-decline-btn" id="mpRematchDecline" type="button">AHORA NO</button>
+  </div>
+ </section>
+</div>
 <div class="profile-overlay" id="profileOverlay" aria-hidden="true">
  <section class="profile-card" role="dialog" aria-modal="true" aria-labelledby="profileTitle">
   <div class="profile-head"><div class="profile-title" id="profileTitle">PERFIL LOCAL</div><button class="profile-close" id="profileClose" type="button" aria-label="Cerrar">×</button></div>
@@ -2452,7 +2524,6 @@ const CARD_DIR='cards/';
 const difficultyNames={easy:'Fácil',medium:'Medio',hard:'Difícil',impossible:'Imposible'};
 let state,aiTimer=null,aiBusy=false,overlayAction=null,activeFloat=null,aiPlanCache=null,dealRunId=0;
 const localPlayer=0;
-const STATS_STORAGE_KEY='truco_argentino_stats_v1';
 const SOUND_STORAGE_KEY='truco_argentino_sound_muted_v1';
 const MENU_TAB_STORAGE_KEY='truco_argentino_menu_tab_v1';
 const LOCAL_PROFILE_STORAGE_KEY='truco_argentino_local_profile_v1';
@@ -2462,47 +2533,122 @@ let gameSoundsMuted=localStorage.getItem(SOUND_STORAGE_KEY)==='1';
 let accountProfile=null,accountAvatarData=null,accountRestorePromise=Promise.resolve();
 let activeMenuTab='ai';
 const AI_MEMORY_STORAGE_KEY='truco_argentino_ai_memory_v1';
-const statsDefaults={matchesPlayed:0,matchesWon:0,matchesLost:0,handsPlayed:0,handsWon:0,handsLost:0,pointsFor:0,pointsAgainst:0,trucoCallsYou:0,trucoCallsAI:0,envidoCallsYou:0,envidoCallsAI:0,currentStreak:0,bestWinStreak:0};
+const STATS_STORAGE_KEY='truco_argentino_stats_by_mode_v1';
+const LEGACY_STATS_STORAGE_KEY='truco_argentino_stats_v1';
+const MATCH_HISTORY_STORAGE_KEY='truco_argentino_match_history_v1';
+const ACTIVE_MATCH_STORAGE_KEY='truco_argentino_active_match_v1';
+const statsDefaults={matchesPlayed:0,matchesWon:0,matchesLost:0,handsPlayed:0,handsWon:0,handsLost:0,pointsFor:0,pointsAgainst:0,trucoCallsYou:0,trucoCallsOpponent:0,envidoCallsYou:0,envidoCallsOpponent:0,currentStreak:0,bestWinStreak:0};
 const aiMemoryDefaults={humanLeadAggression:.38,humanResponseOverkill:.18,leadObservations:0,responseObservations:0,humanObservations:0,impossibleHandsPlayed:0,humanTrucoCalls:0,humanEnvidoCalls:0,humanTrucoAcceptRate:.5,humanEnvidoAcceptRate:.5,humanTrucoResponses:0,humanEnvidoResponses:0};
 function readStoredObject(key,defaults){try{const raw=localStorage.getItem(key);return raw?{...defaults,...JSON.parse(raw)}:{...defaults};}catch(_){return {...defaults};}}
-let persistentStats=readStoredObject(STATS_STORAGE_KEY,statsDefaults);
+function readStatsByMode(){try{const raw=JSON.parse(localStorage.getItem(STATS_STORAGE_KEY)||'null')||{};return {ai:{...statsDefaults,...(raw.ai||{})},multiplayer:{...statsDefaults,...(raw.multiplayer||{})}};}catch(_){return {ai:{...statsDefaults},multiplayer:{...statsDefaults}};}}
+function readStoredArray(key){try{const value=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(value)?value:[];}catch(_){return [];}}
+let statsByMode=readStatsByMode();
+let matchHistory=readStoredArray(MATCH_HISTORY_STORAGE_KEY);
+let currentMatchRecord=null;
 let aiMemory=readStoredObject(AI_MEMORY_STORAGE_KEY,aiMemoryDefaults);
 function saveStoredObject(key,value){try{localStorage.setItem(key,JSON.stringify(value));}catch(e){console.warn('No se pudo guardar el progreso local:',e);}}
-function savePersistentStats(){saveStoredObject(STATS_STORAGE_KEY,persistentStats);if($('statsOverlay')?.classList.contains('show'))renderStatsPanel();}
+function getModeStats(mode=state?.mode){return statsByMode[mode==='multiplayer'?'multiplayer':'ai'];}
+function savePersistentStats(){saveStoredObject(STATS_STORAGE_KEY,statsByMode);if($('statsOverlay')?.classList.contains('show'))renderStatsPanel();}
 function saveAIMemory(){saveStoredObject(AI_MEMORY_STORAGE_KEY,aiMemory);}
 function renderStatsPanel(){
- const matches=Number(persistentStats.matchesPlayed)||0,wins=Number(persistentStats.matchesWon)||0;
  const put=(id,value)=>{const node=$(id);if(node)node.textContent=String(value);};
- put('statMatches',matches);put('statWinRate',matches?Math.round(wins/matches*100)+'%':'0%');put('statWins',wins);put('statLosses',Number(persistentStats.matchesLost)||0);
- put('statHandsWon',Number(persistentStats.handsWon)||0);put('statHandsLost',Number(persistentStats.handsLost)||0);
- put('statPointsFor',Number(persistentStats.pointsFor)||0);put('statPointsAgainst',Number(persistentStats.pointsAgainst)||0);
- put('statTrucoCalls',(Number(persistentStats.trucoCallsYou)||0)+' / '+(Number(persistentStats.trucoCallsAI)||0));
- put('statEnvidoCalls',(Number(persistentStats.envidoCallsYou)||0)+' / '+(Number(persistentStats.envidoCallsAI)||0));
- put('statStreak',Number(persistentStats.currentStreak)||0);put('statBestStreak',Number(persistentStats.bestWinStreak)||0);
+ const renderMode=(prefix,stats)=>{
+  const matches=Number(stats.matchesPlayed)||0,wins=Number(stats.matchesWon)||0;
+  put(prefix+'StatMatches',matches);put(prefix+'StatWinRate',matches?Math.round(wins/matches*100)+'%':'0%');
+  put(prefix+'StatWins',wins);put(prefix+'StatLosses',Number(stats.matchesLost)||0);
+  put(prefix+'StatHandsWon',Number(stats.handsWon)||0);put(prefix+'StatHandsLost',Number(stats.handsLost)||0);
+  put(prefix+'StatPointsFor',Number(stats.pointsFor)||0);put(prefix+'StatPointsAgainst',Number(stats.pointsAgainst)||0);
+  put(prefix+'StatTrucoCalls',(Number(stats.trucoCallsYou)||0)+' / '+(Number(stats.trucoCallsOpponent)||0));
+  put(prefix+'StatEnvidoCalls',(Number(stats.envidoCallsYou)||0)+' / '+(Number(stats.envidoCallsOpponent)||0));
+  put(prefix+'StatStreak',Number(stats.currentStreak)||0);put(prefix+'StatBestStreak',Number(stats.bestWinStreak)||0);
+ };
+ renderMode('ai',statsByMode.ai);renderMode('mp',statsByMode.multiplayer);
+ const legacyNote=$('statsLegacyNote');if(legacyNote){const hasLegacy=!!localStorage.getItem(LEGACY_STATS_STORAGE_KEY);legacyNote.textContent=hasLegacy?'Las estadísticas de versiones anteriores siguen guardadas, pero no se pueden separar retroactivamente por modo. Desde esta versión, VS. IA y Multijugador se contabilizan por separado.':'Las estadísticas y el historial se guardan localmente en este navegador y dispositivo.';}
+ renderHistoryPanel();
 }
 function openStatsPanel(){renderStatsPanel();$('statsOverlay').classList.add('show');$('statsOverlay').setAttribute('aria-hidden','false');}
 function closeStatsPanel(){$('statsOverlay').classList.remove('show');$('statsOverlay').setAttribute('aria-hidden','true');}
+function saveMatchHistory(){saveStoredObject(MATCH_HISTORY_STORAGE_KEY,matchHistory);if($('statsOverlay')?.classList.contains('show'))renderHistoryPanel();}
+function upsertMatchRecord(record){if(!record?.id)return;const index=matchHistory.findIndex(item=>item.id===record.id);if(index>=0)matchHistory[index]=record;else matchHistory.unshift(record);saveMatchHistory();saveStoredObject(ACTIVE_MATCH_STORAGE_KEY,record);}
+function beginMatchHistory(mode,opponentName,matchId){
+ const id=String(matchId||`${mode}-${Date.now()}-${Math.random().toString(36).slice(2,8)}`);
+ const found=matchHistory.find(item=>item.id===id);
+ if(found){currentMatchRecord=found;return currentMatchRecord;}
+ currentMatchRecord={id,mode:mode==='multiplayer'?'multiplayer':'ai',playerName:localPlayerName(),opponentName:String(opponentName||'La IA'),targetPoints:Number(state?.targetPoints)||30,withFlor:!!state?.withFlor,difficulty:state?.mode==='multiplayer'?'Online':(difficultyNames[state?.difficulty]||'Medio'),startedAt:Date.now(),endedAt:null,status:'in_progress',hands:[],finalScore:null,result:null};
+ upsertMatchRecord(currentMatchRecord);return currentMatchRecord;
+}
+function ensureCurrentMatchHistory(){
+ const mode=state?.mode==='multiplayer'?'multiplayer':'ai';
+ const id=String(state?.matchId||`${mode}-${Date.now()}`);
+ if(!currentMatchRecord||currentMatchRecord.id!==id)beginMatchHistory(mode,mode==='multiplayer'?multiplayerOpponentName:'La IA',id);
+ return currentMatchRecord;
+}
 function recordCallStat(kind,player){
- const suffix=player===localPlayer?'You':'AI';
- if(kind==='truco')persistentStats['trucoCalls'+suffix]=(Number(persistentStats['trucoCalls'+suffix])||0)+1;
- if(kind==='envido')persistentStats['envidoCalls'+suffix]=(Number(persistentStats['envidoCalls'+suffix])||0)+1;
+ const stats=getModeStats();const suffix=player===localPlayer?'You':'Opponent';
+ if(kind==='truco')stats['trucoCalls'+suffix]=(Number(stats['trucoCalls'+suffix])||0)+1;
+ if(kind==='envido')stats['envidoCalls'+suffix]=(Number(stats['envidoCalls'+suffix])||0)+1;
  savePersistentStats();
 }
-function recordHandStatistics(winner){
+function recordHandStatistics(winner,detail=''){
  if(!state||state.statsHandRecorded)return;state.statsHandRecorded=true;
+ const record=ensureCurrentMatchHistory();
  const start=state.handScoreAtStart||state.scores;
- const wonYou=Math.max(0,(Number(state.scores[0])||0)-(Number(start[0])||0));
- const wonAI=Math.max(0,(Number(state.scores[1])||0)-(Number(start[1])||0));
- persistentStats.handsPlayed++;
- if(winner===localPlayer)persistentStats.handsWon++;else persistentStats.handsLost++;
- persistentStats.pointsFor+=wonYou;persistentStats.pointsAgainst+=wonAI;savePersistentStats();
+ const wonYou=Math.max(0,Math.round((Number(state.scores[0])||0)-(Number(start[0])||0)));
+ const wonOpponent=Math.max(0,Math.round((Number(state.scores[1])||0)-(Number(start[1])||0)));
+ const handNo=Number(state.handNo)||record.hands.length+1;
+ const exists=record.hands.some(hand=>Number(hand.handNo)===handNo);
+ if(!exists){
+  const stats=getModeStats(state.mode);
+  stats.handsPlayed++;
+  if(winner===localPlayer)stats.handsWon++;else stats.handsLost++;
+  stats.pointsFor+=wonYou;stats.pointsAgainst+=wonOpponent;
+  record.hands.push({handNo,winner:winner===localPlayer?'you':'opponent',youPoints:wonYou,opponentPoints:wonOpponent,youTotal:Number(state.scores[0])||0,opponentTotal:Number(state.scores[1])||0,detail:String(detail||state.log||'Mano terminada').slice(0,420)});
+  record.hands.sort((a,b)=>a.handNo-b.handNo);
+ }
+ upsertMatchRecord(record);savePersistentStats();
 }
 function recordMatchStatistics(winner){
  if(!state||state.statsMatchRecorded)return;state.statsMatchRecorded=true;
- persistentStats.matchesPlayed++;
- if(winner===localPlayer){persistentStats.matchesWon++;persistentStats.currentStreak=(Number(persistentStats.currentStreak)||0)+1;persistentStats.bestWinStreak=Math.max(Number(persistentStats.bestWinStreak)||0,persistentStats.currentStreak);}
- else{persistentStats.matchesLost++;persistentStats.currentStreak=0;}
- savePersistentStats();
+ const record=ensureCurrentMatchHistory();
+ if(record.status!=='finished'){
+  const stats=getModeStats(state.mode);stats.matchesPlayed++;
+  if(winner===localPlayer){stats.matchesWon++;stats.currentStreak=(Number(stats.currentStreak)||0)+1;stats.bestWinStreak=Math.max(Number(stats.bestWinStreak)||0,stats.currentStreak);}
+  else{stats.matchesLost++;stats.currentStreak=0;}
+  record.status='finished';record.endedAt=Date.now();record.result=winner===localPlayer?'win':'loss';record.winner=winner===localPlayer?'you':'opponent';
+  record.finalScore=[Number(state.scores[0])||0,Number(state.scores[1])||0];
+ }
+ upsertMatchRecord(record);savePersistentStats();
+}
+function renderHistoryPanel(){
+ const host=$('historyList');if(!host)return;host.replaceChildren();
+ const completed=matchHistory.filter(item=>item.status==='finished').sort((a,b)=>(Number(b.endedAt)||Number(b.startedAt)||0)-(Number(a.endedAt)||Number(a.startedAt)||0));
+ if(!completed.length){const empty=document.createElement('div');empty.className='history-empty';empty.textContent='Todavía no hay partidas finalizadas.';host.appendChild(empty);return;}
+ const make=(tag,className,text)=>{const node=document.createElement(tag);if(className)node.className=className;if(text!==undefined)node.textContent=String(text);return node;};
+ completed.forEach(record=>{
+  const card=make('article','history-match');
+  card.appendChild(make('div','history-vs',`${record.playerName||'VOS'} VS ${record.opponentName|| (record.mode==='multiplayer'?'RIVAL':'LA IA')}`));
+  const date=record.startedAt?new Date(record.startedAt).toLocaleString('es-AR',{dateStyle:'short',timeStyle:'short'}):'Fecha no disponible';
+  const config=`${record.mode==='multiplayer'?'MULTIJUGADOR':'VS. IA'} · ${record.targetPoints||30} puntos · ${record.withFlor?'Con flor':'Sin flor'}${record.mode==='ai'?' · Dificultad '+(record.difficulty||'Medio'):''} · ${date}`;
+  card.appendChild(make('div','history-meta',config));
+  const hands=Array.isArray(record.hands)?record.hands:[];
+  const won=hands.filter(hand=>hand.winner==='you').length,lost=hands.filter(hand=>hand.winner==='opponent').length;
+  const pointsFor=hands.reduce((sum,hand)=>sum+(Number(hand.youPoints)||0),0),pointsAgainst=hands.reduce((sum,hand)=>sum+(Number(hand.opponentPoints)||0),0);
+  const score=Array.isArray(record.finalScore)?record.finalScore:[0,0];
+  const resultText=record.result==='win'?'VICTORIA':'DERROTA';
+  card.appendChild(make('div','history-summary',`${resultText} · Resultado final: ${score[0]} — ${score[1]} · Manos ganadas: ${won} · Manos perdidas: ${lost} · Puntos sumados por vos: ${pointsFor} · Puntos sumados por el rival: ${pointsAgainst}`));
+  const handList=make('div','history-hands');
+  hands.forEach(hand=>{
+   const isWon=hand.winner==='you';
+   const line=make('div','history-hand');
+   const strong=make('strong','',`MANO ${String(hand.handNo).padStart(2,'0')} · ${isWon?'GANADA':'PERDIDA'}: `);
+   const earned=isWon?Number(hand.youPoints)||0:Number(hand.opponentPoints)||0;
+   const total=`Marcador acumulado: ${Number(hand.youTotal)||0} — ${Number(hand.opponentTotal)||0}.`;
+   const outcome=isWon?`sumaste ${earned} punto${earned===1?'':'s'}. `:`el rival sumó ${earned} punto${earned===1?'':'s'}. `;
+   line.append(strong,document.createTextNode(outcome+total+(hand.detail?` Detalle: ${hand.detail}`:'')));
+   handList.appendChild(line);
+  });
+  card.appendChild(handList);host.appendChild(card);
+ });
 }
 function rememberHumanCardPlay(card){
  // Solo conserva tendencias agregadas de jugadas visibles; nunca guarda ni expone la mano oculta.
@@ -2891,7 +3037,7 @@ function responsePanel(title,sub,opts){
 }
 function typeName(t){return t==='envido'?'Envido':t==='real'?'Real envido':'Falta envido';}
 function envidoRaiseOptions(t,chain=1){if(t==='envido')return chain===1?['envido','real','falta']:['real','falta'];if(t==='real')return ['falta'];return [];}
-function showGameShell(){ $('mainMenu').classList.add('hidden');$('gameApp').classList.add('active');document.body.classList.add('in-game'); }
+function showGameShell(){ $('mainMenu').classList.add('hidden');$('gameApp').classList.add('active');document.body.classList.add('in-game');window.__prepareTrucoWoodFrame?.(); }
 function dispatchAction(action,payload){
  if(isMultiplayer()){
   const map={callEnvido:'call_envido',raiseEnvido:'raise_envido',callFlor:'call_flor',raiseFlor:'raise_flor',resolveFlor:'resolve_flor',resolveEnvido:'resolve_envido',callTruco:'call_truco',resolveTruco:'resolve_truco',fold:'fold'};
@@ -2909,7 +3055,13 @@ function dispatchAction(action,payload){
 function readConfig(){return {targetPoints:Number($('targetPoints').value)||30,withFlor:$('florEnabled').checked,difficulty:$('menuDifficulty').value||'medium'};}
 function startConfiguredGame(){if($('gameMode')?.value==='online')return;const cfg=readConfig();showGameShell();newGame(cfg);}
 function openMainMenu(){if(multiplayerSession)mpLeaveToMenu();dealRunId++;envidoRevealRun++;if(aiTimer)clearTimeout(aiTimer);aiTimer=null;aiBusy=false;aiPlanCache=null;if(state)state.aiThinking=false;$('overlay').classList.remove('show');if(state){$('targetPoints').value=state.targetPoints;$('florEnabled').checked=state.withFlor;if(state.difficulty)$('menuDifficulty').value=state.difficulty;}$('gameApp').classList.remove('active');$('mainMenu').classList.remove('hidden');document.body.classList.remove('in-game');}
-function newGame(config){envidoRevealRun++;if(aiTimer)clearTimeout(aiTimer);aiTimer=null;aiBusy=false;aiPlanCache=null;const cfg=config||readConfig();state={scores:[0,0],mano:Math.random()<.5?0:1,handNo:0,hands:[[],[]],deck:[],turn:0,lead:0,currentTrick:[],tricks:[],publicPlayed:[],trucoLevel:0,escalateBy:null,trucoPending:null,envidoPending:null,florPending:null,heldTruco:null,envidoDone:false,florDone:!cfg.withFlor,withFlor:cfg.withFlor,targetPoints:cfg.targetPoints,difficulty:cfg.difficulty,handOver:false,gameOver:false,resolvingTrick:false,animatingCard:false,aiThinking:false,envidoRevealing:false,foldedBy:null,foldPoints:0,dealing:false,aiRevealed:false,log:'Nueva partida: ¡suerte!'};$('overlay').classList.remove('show');$('targetLabel').textContent=`PARTIDA A ${state.targetPoints}`;$('gameConfigLine').textContent=`VS. IA · ${state.targetPoints} puntos · ${state.withFlor?'Con flor':'Sin flor'} · ${difficultyNames[state.difficulty]}`;startHand();}
+function newGame(config){
+ window.__prepareTrucoWoodFrame?.();envidoRevealRun++;if(aiTimer)clearTimeout(aiTimer);aiTimer=null;aiBusy=false;aiPlanCache=null;
+ const cfg=config||readConfig();
+ state={mode:'ai',matchId:`ai-${Date.now()}-${Math.random().toString(36).slice(2,9)}`,scores:[0,0],mano:Math.random()<.5?0:1,handNo:0,hands:[[],[]],deck:[],turn:0,lead:0,currentTrick:[],tricks:[],publicPlayed:[],trucoLevel:0,escalateBy:null,trucoPending:null,envidoPending:null,florPending:null,heldTruco:null,envidoDone:false,florDone:!cfg.withFlor,withFlor:cfg.withFlor,targetPoints:cfg.targetPoints,difficulty:cfg.difficulty,handOver:false,gameOver:false,resolvingTrick:false,animatingCard:false,aiThinking:false,envidoRevealing:false,foldedBy:null,foldPoints:0,dealing:false,aiRevealed:false,log:'Nueva partida: ¡suerte!'};
+ currentMatchRecord=null;beginMatchHistory('ai','La IA',state.matchId);
+ $('overlay').classList.remove('show');$('targetLabel').textContent=`PARTIDA A ${state.targetPoints}`;$('gameConfigLine').textContent=`VS. IA · ${state.targetPoints} puntos · ${state.withFlor?'Con flor':'Sin flor'} · ${difficultyNames[state.difficulty]}`;startHand();
+}
 function startHand(){
  const run=++dealRunId;
  state.handNo++;state.handScoreAtStart=state.scores.slice();state.statsHandRecorded=false;state.aiBluffedThisHand=false;state.aiEnvidoBluffedThisHand=false;
@@ -3664,17 +3816,15 @@ function resolveTrick(){
 function continueTurn(){if(state.handOver||state.gameOver||state.animatingCard||state.envidoRevealing||state.envidoPending||state.trucoPending)return;if(state.turn===1)scheduleAI(850);else{setStatus(state.turn===localPlayer?'Tu turno: elegí una carta o cantá.':'La IA está pensando…');render();}}
 function finishHand(winner,unused,isFold=false){
  if(state.handOver||state.gameOver)return;
- if(isFold&&state.currentTrick?.length){
-  const remaining=[...document.querySelectorAll('#slotYou .played-card,#slotAI .played-card')];
-  if(remaining.length)animateTrickExitVisual(remaining);
-  state.currentTrick=[];
- }
- state.handOver=true;const pts=isFold?0:(state.trucoLevel?state.trucoLevel+1:1);if(!isFold)state.scores[winner]+=pts;recordHandStatistics(winner);render();renderScore();
- const title=winner===localPlayer?'¡La mano es tuya!':'La IA se lleva la mano';const desc=isFold?(state.foldedBy!==null&&state.foldedBy!==undefined?`${playerName(state.foldedBy)} se fue al mazo. ${winnerPhrase(winner)} ${state.foldPoints} punto${state.foldPoints===1?'':'s'}. Marcador: ${state.scores[0]} — ${state.scores[1]}.`:`No se quiso el canto. ${winner===0?'Vos te llevás':'La IA se lleva'} los puntos del rechazo. Marcador: ${state.scores[0]} — ${state.scores[1]}.`):`${winner===localPlayer?'Ganaste vos':'La IA ganó'} la mano y suma ${pts} punto${pts===1?'':'s'}${state.trucoLevel?` con ${['','truco','retruco','vale cuatro'][state.trucoLevel]}`:''}. Marcador: ${state.scores[0]} — ${state.scores[1]}.`;
+ if(isFold&&state.currentTrick?.length){const remaining=[...document.querySelectorAll('#slotYou .played-card,#slotAI .played-card')];if(remaining.length)animateTrickExitVisual(remaining);state.currentTrick=[];}
+ state.handOver=true;const pts=isFold?0:(state.trucoLevel?state.trucoLevel+1:1);if(!isFold)state.scores[winner]+=pts;render();renderScore();
+ const title=winner===localPlayer?'¡La mano es tuya!':'La IA se lleva la mano';
+ const desc=isFold?(state.foldedBy!==null&&state.foldedBy!==undefined?`${playerName(state.foldedBy)} se fue al mazo. ${winnerPhrase(winner)} ${state.foldPoints} punto${state.foldPoints===1?'':'s'}. Marcador: ${state.scores[0]} — ${state.scores[1]}.`:`No se quiso el canto. ${winner===0?'Vos te llevás':'La IA se lleva'} los puntos del rechazo. Marcador: ${state.scores[0]} — ${state.scores[1]}.`):`${winner===localPlayer?'Ganaste vos':'La IA ganó'} la mano y suma ${pts} punto${pts===1?'':'s'}${state.trucoLevel?` con ${['','truco','retruco','vale cuatro'][state.trucoLevel]}`:''}. Marcador: ${state.scores[0]} — ${state.scores[1]}.`;
+ recordHandStatistics(winner,desc);
  eventText('eventHand',isFold&&state.foldedBy!==null&&state.foldedBy!==undefined?`${playerName(state.foldedBy)} al mazo · ${winnerPhrase(winner)} +${state.foldPoints}`:`${winner===localPlayer?'Ganaste la mano':'La IA ganó la mano'}${pts?` · +${pts}`:''}`);log(desc);render();setStatus(winner===localPlayer?'Mano para vos.':'Mano para la IA.',true);
  const revealRun=dealRunId;revealAIHand().then(()=>{
   if(!state||revealRun!==dealRunId)return;
-  if(state.scores[winner]>=state.targetPoints){state.gameOver=true;render();showOverlay('PARTIDA TERMINADA',winner===localPlayer?'¡GANASTE!':'GANÓ LA IA',`Resultado final: ${state.scores[0]} — ${state.scores[1]}.`, 'VOLVER AL MENÚ',openMainMenu);}
+  if(state.scores[winner]>=state.targetPoints){state.gameOver=true;render();showOverlay('PARTIDA TERMINADA',winner===localPlayer?'¡GANASTE!':'GANÓ LA IA',`Resultado final: ${state.scores[0]} — ${state.scores[1]}.`,'VOLVER AL MENÚ',openMainMenu);}
   else showOverlay(`FIN DE LA MANO ${state.handNo}`,title,desc,'SIGUIENTE MANO',()=>{$('overlay').classList.remove('show');startNextHand();});
  });
 }
@@ -3700,6 +3850,7 @@ function showOverlay(kicker,title,desc,button,fn){
  if(outcome.includes('GANASTE')||outcome.toLowerCase().includes('la mano es tuya'))playProceduralSound('matchWin');
  else if(outcome.includes('GANÓ LA IA')||outcome.includes('IA se lleva la mano')||(isMultiplayer()&&(outcome.toUpperCase().includes('GANÓ')||outcome.toUpperCase().includes('LA MANO ES DE'))))playProceduralSound('matchLose');
  $('resultKicker').textContent=kicker;$('resultTitle').textContent=title;$('resultDesc').textContent=desc;
+ const finalMatch=String(kicker||'').includes('PARTIDA TERMINADA'),rematchButton=$('rematchBtn');if(rematchButton){rematchButton.hidden=!finalMatch;rematchButton.disabled=false;rematchButton.textContent=isMultiplayer()?'PEDIR REVANCHA':'REVANCHA';}
  const handPoints=getHandPointBreakdown(),handPointsPanel=$('resultHandPoints');
  if(handPointsPanel){
   handPointsPanel.hidden=!handPoints;
@@ -3785,8 +3936,9 @@ function scheduleAI(delay=850){
 const MULTIPLAYER_API_BASE='https://truco-argentino-multiplayer.truco-argentino.workers.dev';
 const MULTIPLAYER_SESSION_KEY='truco_argentino_online_session_v1';
 let multiplayerSession=null,multiplayerSocket=null,multiplayerInGame=false,multiplayerOpponentName='Rival';
+let mpRematchRequested=false;
 let multiplayerReconnectTimer=null,multiplayerReconnectDelay=900,multiplayerIntentionalLeave=false;
-let multiplayerLastPublicCount=0,multiplayerLastHandNo=0,multiplayerLastOutcome='',multiplayerLastEnvidoReveal='',multiplayerAnimating=false;
+let multiplayerLastPublicCount=0,multiplayerLastHandNo=0,multiplayerLastMatchId='',multiplayerLastOutcome='',multiplayerLastEnvidoReveal='',multiplayerAnimating=false;
 let multiplayerLastTrickExitKey='',multiplayerRevealedHandNo=0;
 let multiplayerDealAnimating=false,multiplayerServerDealing=false,multiplayerFlightCount=0;
 let multiplayerHandEndPromise=null,mpRoomsRefreshTimer=null,mpRoomsFetchInFlight=false,mpHeartbeatTimer=null;
@@ -4032,15 +4184,42 @@ function mpLeaveToMenu(){
  if(multiplayerReconnectTimer){clearTimeout(multiplayerReconnectTimer);multiplayerReconnectTimer=null;}
  if(multiplayerSocket){try{if(multiplayerSocket.readyState===WebSocket.OPEN)multiplayerSocket.send(JSON.stringify({type:'leave'}));multiplayerSocket.close(1000,'El jugador volvió al menú');}catch{}multiplayerSocket=null;}
  try{localStorage.removeItem(MULTIPLAYER_SESSION_KEY);}catch{}
- multiplayerSession=null;mpChatSetActive(null);multiplayerLastPublicCount=0;multiplayerLastHandNo=0;multiplayerLastOutcome='';multiplayerLastEnvidoReveal='';multiplayerLastTrickExitKey='';multiplayerHandEndPromise=null;document.querySelectorAll('.card-flight,.card-exit-flight').forEach(node=>node.remove());
+ multiplayerSession=null;mpChatSetActive(null);multiplayerLastPublicCount=0;multiplayerLastHandNo=0;multiplayerLastMatchId='';multiplayerLastOutcome='';mpRematchRequested=false;mpCloseRematchPrompt();multiplayerLastEnvidoReveal='';multiplayerLastTrickExitKey='';multiplayerHandEndPromise=null;document.querySelectorAll('.card-flight,.card-exit-flight').forEach(node=>node.remove());
  if(mpEl('onlineLobby'))mpEl('onlineLobby').hidden=true;if(mpEl('onlineCreateRow'))mpEl('onlineCreateRow').hidden=false;if(mpEl('onlineJoinRow'))mpEl('onlineJoinRow').hidden=false;
  if(mpEl('onlinePanel'))mpEl('onlinePanel').classList.add('visible');
  mpSetupModeUI();
  if(mpEl('startGame'))mpEl('startGame').hidden=false;
  if(mpEl('menuDifficulty')?.parentElement)mpEl('menuDifficulty').parentElement.hidden=false;
 }
+function mpCloseRematchPrompt(){const node=mpEl('mpRematchPrompt');if(node){node.classList.remove('show');node.setAttribute('aria-hidden','true');}}
+function mpShowRematchPrompt(name){const node=mpEl('mpRematchPrompt');if(!node)return;mpEl('mpRematchPromptText').textContent=`${String(name||'Tu rival')} quiere la REVANCHA.`;mpEl('mpRematchAccept').disabled=false;mpEl('mpRematchAccept').textContent='ACEPTAR Y JUGAR';node.classList.add('show');node.setAttribute('aria-hidden','false');}
+function mpRequestRematch(){
+ if(!isMultiplayer()||!state?.gameOver||mpRematchRequested)return;
+ if(mpSend({type:'rematch_request'})){mpRematchRequested=true;const button=mpEl('rematchBtn');if(button){button.disabled=true;button.textContent='ESPERANDO RESPUESTA…';}const desc=mpEl('resultDesc');if(desc)desc.textContent='Solicitud enviada. Esperando que tu rival confirme la revancha.';}
+}
+function handleRematchMessage(data){
+ if(data.type==='rematch_requested'){
+  if(data.fromSeat===multiplayerSession?.seat){mpRematchRequested=true;const button=mpEl('rematchBtn');if(button){button.disabled=true;button.textContent='ESPERANDO RESPUESTA…';}const desc=mpEl('resultDesc');if(desc)desc.textContent='Solicitud enviada. Esperando que tu rival confirme la revancha.';}
+  else{mpShowRematchPrompt(data.fromName||multiplayerOpponentName||'Tu rival');}
+  return true;
+ }
+ if(data.type==='rematch_declined'){
+  mpRematchRequested=false;mpCloseRematchPrompt();const button=mpEl('rematchBtn');if(button){button.disabled=false;button.textContent='PEDIR REVANCHA';}
+  const desc=mpEl('resultDesc');if(desc)desc.textContent=Number(data.bySeat)===Number(multiplayerSession?.seat)?'Rechazaste la revancha.':'Tu rival no aceptó la revancha.';
+  const accept=mpEl('mpRematchAccept');if(accept){accept.disabled=false;accept.textContent='ACEPTAR Y JUGAR';}return true;
+ }
+ if(data.type==='rematch_started'){
+  mpRematchRequested=false;mpCloseRematchPrompt();const button=mpEl('rematchBtn');if(button){button.disabled=false;button.hidden=true;}return true;
+ }
+ return false;
+}
 function mpHandleMessage(data){
- if(data.type==='error'){mpSetMessage(data.message||'Error del servidor.',true);if(multiplayerInGame)setStatus(data.message||'Acción rechazada.',true);return;}
+ if(data.type==='error'){
+  if(mpRematchRequested){mpRematchRequested=false;const button=mpEl('rematchBtn');if(button){button.disabled=false;button.textContent='PEDIR REVANCHA';}}
+  const accept=mpEl('mpRematchAccept');if(accept&&mpEl('mpRematchPrompt')?.classList.contains('show')){accept.disabled=false;accept.textContent='ACEPTAR Y JUGAR';}
+  mpSetMessage(data.message||'Error del servidor.',true);if(multiplayerInGame)setStatus(data.message||'Acción rechazada.',true);return;
+ }
+ if(handleRematchMessage(data))return;
  if(data.type==='lobby'){
   if(data.players?.[1])multiplayerOpponentName=data.players[1].name;
   else if(multiplayerSession?.seat===1&&data.players?.[0])multiplayerOpponentName=data.players[0].name;
@@ -4063,6 +4242,7 @@ function mpNormalizeSnapshot(view){
  const hidden=Array.from({length:view.opponentCount},(_,i)=>({id:`hidden-${i}`,hidden:true,suit:'',rank:0,strength:0,envido:0}));
  const opponentCards=view.handOver&&Array.isArray(view.opponentHand)?view.opponentHand.map(card=>({...card})):hidden;
  return {
+  mode:'multiplayer',matchId:view.matchId||`room-${view.roomCode||''}-${view.handNo}`,
   scores:[view.scores[seat],view.scores[op]],mano:mpOrientPlayer(view.mano,seat),handNo:view.handNo,
   hands:[view.yourHand,opponentCards],deck:[],turn:mpOrientPlayer(view.turn,seat),lead:mpOrientPlayer(view.lead,seat),
   currentTrick:view.currentTrick.map(mapPlay),tricks:view.tricks.map(t=>({winner:t.winner===null?null:mpOrientPlayer(t.winner,seat),cards:t.cards.map(mapPlay)})),
@@ -4175,15 +4355,15 @@ function mpShowEnvidoReveal(reveal){
 }
 function mpMarkOutcomeOnce(key){
  if(!multiplayerSession?.code)return true;
- const storageKey=`truco_argentino_online_results_v1_${multiplayerSession.code}`;
+ const storageKey=`truco_argentino_online_results_v1_${multiplayerSession.code}_${state?.matchId||'legacy'}`;
  try{const seen=JSON.parse(localStorage.getItem(storageKey)||'[]');if(seen.includes(key))return false;seen.push(key);while(seen.length>120)seen.shift();localStorage.setItem(storageKey,JSON.stringify(seen));return true;}catch{return true;}
 }
 function mpShowHandOutcome(){
  if(!state?.handOver)return;
- const key=`${state.handNo}:${state.scores.join('-')}:${state.gameOver}`;if(multiplayerLastOutcome===key)return;multiplayerLastOutcome=key;
+ const key=`${state.matchId||multiplayerSession?.code||'online'}:${state.handNo}:${state.scores.join('-')}:${state.gameOver}`;if(multiplayerLastOutcome===key)return;multiplayerLastOutcome=key;
  const winner=state.networkHandWinner===null?0:state.networkHandWinner;
  const scoreText=`Marcador: ${state.scores[0]} — ${state.scores[1]}.`;
- if(mpMarkOutcomeOnce(key)){recordHandStatistics(winner);if(state.gameOver)recordMatchStatistics(winner);}
+ if(mpMarkOutcomeOnce(key)){recordHandStatistics(winner,state.log||'Mano terminada');if(state.gameOver)recordMatchStatistics(winner);}
  else{state.statsHandRecorded=true;state.statsMatchRecorded=true;}
  if(state.gameOver){
   const title=winner===0?'¡GANASTE!':`GANÓ ${(multiplayerOpponentName||'TU RIVAL').toUpperCase()}`;
@@ -4195,14 +4375,17 @@ function mpShowHandOutcome(){
 }
 function mpApplySnapshot(view){
  if(!multiplayerSession||view.seat!==multiplayerSession.seat)return;
+ const incomingMatchId=String(view.matchId||`room-${view.roomCode||multiplayerSession.code}-${view.handNo}`);
+ const isNewMatch=incomingMatchId!==multiplayerLastMatchId;
  const previousHand=multiplayerLastHandNo;
- const isNewHand=previousHand!==view.handNo;
+ const isNewHand=isNewMatch||previousHand!==view.handNo;
  let freshPlay=null,origin=null;
  if(!isNewHand&&view.publicPlayed.length>multiplayerLastPublicCount){
   freshPlay=view.publicPlayed[view.publicPlayed.length-1];
   freshPlay={...freshPlay,player:mpOrientPlayer(freshPlay.player,view.seat)};
   origin=mpCaptureCardOrigin(freshPlay);
  }
+ if(isNewMatch){multiplayerLastMatchId=incomingMatchId;multiplayerLastOutcome='';multiplayerLastEnvidoReveal='';multiplayerLastHandNo=0;}
  if(isNewHand){
   multiplayerLastHandNo=view.handNo;multiplayerLastPublicCount=0;multiplayerLastOutcome='';multiplayerLastEnvidoReveal='';
   multiplayerLastTrickExitKey='';multiplayerRevealedHandNo=0;multiplayerHandEndPromise=null;multiplayerAnimating=false;multiplayerFlightCount=0;multiplayerDealAnimating=!!view.dealing;dealRunId++;
@@ -4213,6 +4396,7 @@ function mpApplySnapshot(view){
  multiplayerOpponentName=view.opponentName||multiplayerOpponentName;multiplayerInGame=true;
  const previousState=state;
  const normalized=mpNormalizeSnapshot(view);state=normalized;
+ if(isNewMatch){currentMatchRecord=null;beginMatchHistory('multiplayer',multiplayerOpponentName,incomingMatchId);mpCloseRematchPrompt();mpRematchRequested=false;}
  const previousTruco=previousState?.trucoPending;
  const previousEnvido=previousState?.envidoPending;
  const previousFlor=previousState?.florPending;
@@ -4222,11 +4406,13 @@ function mpApplySnapshot(view){
  // Anuncios de cantos nuevos y subidas. El mismo snapshot se procesa en ambos clientes.
  if(!isNewHand&&normalized.trucoPending&&(!previousTruco||previousTruco.level!==normalized.trucoPending.level||previousTruco.caller!==normalized.trucoPending.caller)&&!previousState?.heldTruco){
   const label=normalized.trucoPending.level===1?'¡TRUCO!':normalized.trucoPending.level===2?'¡RETRUCO!':'¡VALE CUATRO!';
+  recordCallStat('truco',normalized.trucoPending.caller);
   floatCall(callerPrefix(normalized.trucoPending.caller)+label);
   playProceduralSound('truco',normalized.trucoPending.level);
  }
  if(!isNewHand&&normalized.envidoPending&&(!previousEnvido||previousEnvido.type!==normalized.envidoPending.type||previousEnvido.caller!==normalized.envidoPending.caller||previousEnvido.chain!==normalized.envidoPending.chain)){
   const label=typeName(normalized.envidoPending.type).toUpperCase();
+  recordCallStat('envido',normalized.envidoPending.caller);
   floatCall(callerPrefix(normalized.envidoPending.caller)+label);
   playProceduralSound(previousEnvido?'envidoRaise':'envido',normalized.envidoPending.type);
  }
@@ -4436,6 +4622,14 @@ let handDragConsumedClick=false;
  hand.addEventListener('lostpointercapture',ev=>{if(drag&&ev.pointerId===drag.pointerId)cancelDrag();},{passive:true});
 })();
 $('playerHand').addEventListener('click',ev=>{if(handDragConsumedClick){handDragConsumedClick=false;ev.preventDefault();return;}const card=ev.target.closest('.card[data-index]');if(card&&!card.classList.contains('disabled'))playCard(Number(card.dataset.index));});
+$('rematchBtn')?.addEventListener('click',()=>{
+ if(!state?.gameOver)return;
+ if(state.mode==='multiplayer'){mpRequestRematch();return;}
+ const config={targetPoints:state.targetPoints,withFlor:state.withFlor,difficulty:state.difficulty||'medium'};
+ $('overlay').classList.remove('show');showGameShell();newGame(config);
+});
+mpEl('mpRematchAccept')?.addEventListener('click',()=>{const button=mpEl('mpRematchAccept');if(button){button.disabled=true;button.textContent='INICIANDO…';}if(!mpSend({type:'rematch_accept'})&&button){button.disabled=false;button.textContent='ACEPTAR Y JUGAR';}});
+mpEl('mpRematchDecline')?.addEventListener('click',()=>{if(mpSend({type:'rematch_decline'}))mpCloseRematchPrompt();});
 $('statsOpen').addEventListener('click',openStatsPanel);$('statsClose').addEventListener('click',closeStatsPanel);$('statsCloseX').addEventListener('click',closeStatsPanel);
 $('statsOverlay').addEventListener('click',ev=>{if(ev.target===$('statsOverlay'))closeStatsPanel();});
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&$('statsOverlay').classList.contains('show'))closeStatsPanel();if(ev.key==='Escape'&&mpEl('profileOverlay')?.classList.contains('show'))accountClose();if(ev.key==='Escape'&&mpEl('createRoomOverlay')?.classList.contains('show'))mpCloseCreateRoom();if(ev.key==='Escape'&&mpEl('privateJoinOverlay')?.classList.contains('show'))mpClosePrivateJoin();if(ev.key==='Escape'&&mpChatOpen)mpChatMinimize();});
@@ -4513,7 +4707,7 @@ $('targetPoints').value='30';$('florEnabled').checked=false;$('menuDifficulty').
  const rasterMap=window.__trucoCardRaster=Object.create(null);
  const cacheName='truco-card-raster-v2';
  let completed=0,screenClosed=false,cachePromise=null;
- const total=files.length+imageFiles.length;
+ const total=files.length+imageFiles.length+1;
  function update(name){
   completed++;
   const pct=Math.round(completed/total*100);
@@ -4529,6 +4723,26 @@ $('targetPoints').value='30';$('florEnabled').checked=false;$('menuDifficulty').
  function preloadImage(file){return new Promise(resolve=>{const img=new Image();img.onload=()=>{update(file);resolve(true);};img.onerror=()=>{update(file+' (no disponible)');resolve(false);};img.src=new URL(file,document.baseURI).href;});}
  // El paño puede estar en /assets o junto al HTML. Se prueban ambas ubicaciones
  // y se comparte la URL realmente encontrada con todas las reglas CSS de la mesa.
+ function preloadWoodFrame(){
+  const frame=document.querySelector('.wood-frame');
+  const images=frame?[...frame.querySelectorAll('.wood-plank-texture')]:[];
+  const waitForImage=img=>new Promise(resolve=>{
+   let settled=false;
+   const done=()=>{if(settled)return;settled=true;resolve();};
+   if(img.complete){
+    if(img.naturalWidth&&typeof img.decode==='function')img.decode().catch(()=>{}).finally(done);
+    else done();
+    return;
+   }
+   img.addEventListener('load',()=>{
+    if(typeof img.decode==='function')img.decode().catch(()=>{}).finally(done);
+    else done();
+   },{once:true});
+   img.addEventListener('error',done,{once:true});
+   setTimeout(done,6000);
+  });
+  return Promise.all(images.map(waitForImage)).then(()=>{update('texturas del marco');return true;});
+ }
  function preloadFelt(){
   const candidates=['./assets/background.png','./background.png'];
   return new Promise(resolve=>{
@@ -4587,7 +4801,7 @@ $('targetPoints').value='30';$('florEnabled').checked=false;$('menuDifficulty').
   while(next<files.length){const file=files[next++];await processFile(file);update(file);}
  }
  // Convierte las cartas a WebP de 144×222 px y calidad 78%; la caché evita repetirlo al volver.
- Promise.all([...Array.from({length:Math.min(4,files.length)},()=>worker()),preloadFelt(),...imageFiles.map(preloadImage)]).then(()=>closeScreen());
+ Promise.all([...Array.from({length:Math.min(4,files.length)},()=>worker()),preloadFelt(),preloadWoodFrame(),...imageFiles.map(preloadImage)]).then(()=>closeScreen());
  // No bloquear la entrada si una red o un servidor deja una petición colgada; la carga continúa en segundo plano.
  setTimeout(closeScreen,18000);
 })();
@@ -4918,6 +5132,12 @@ $('targetPoints').value='30';$('florEnabled').checked=false;$('menuDifficulty').
     const w = rect.width, h = rect.height;
     if (!(w > 80 && h > 80)) return;
 
+    // La escala de la veta sigue el ancho real del marco. Así, al cambiar
+    // el zoom (y por tanto el ancho CSS disponible), la textura conserva
+    // la misma proporción visual respecto de los tablones.
+    const textureLength = Math.max(640, w * (2400 / 1280));
+    table.style.setProperty('--wood-texture-length', `${textureLength.toFixed(2)}px`, 'important');
+
     const css = getComputedStyle(table);
     const thickness = parseFloat(css.getPropertyValue('--wood-frame-size')) || 18;
     // El bisel exterior es 2× el grosor; el anillo interior es un offset
@@ -4964,7 +5184,7 @@ $('targetPoints').value='30';$('florEnabled').checked=false;$('menuDifficulty').
         img.style.setProperty('left',`${center.x.toFixed(3)}px`,'important');
         img.style.setProperty('top',`${center.y.toFixed(3)}px`,'important');
         img.style.setProperty('transform',`translate(-50%,-50%) rotate(${angle.toFixed(4)}deg)`,'important');
-        img.style.setProperty('width','var(--wood-texture-length)','important');
+        img.style.setProperty('width',`${textureLength.toFixed(2)}px`,'important');
       }
 
       // Las diagonales reciben dos juntas transversales simétricas. Cada
@@ -4985,6 +5205,9 @@ $('targetPoints').value='30';$('florEnabled').checked=false;$('menuDifficulty').
       }
     }
   }
+
+  // Permite preparar el marco sin mostrar estados intermedios al entrar a partida.
+  window.__trucoUpdateWoodFrameGeometry = update;
 
   // El marco puede estar oculto en el menú inicial. ResizeObserver recalcula
   // al aparecer la mesa y en cada cambio real de sus dimensiones.
@@ -5052,7 +5275,7 @@ $('targetPoints').value='30';$('florEnabled').checked=false;$('menuDifficulty').
   shadowSvg.appendChild(shadowShape);
 
   const outerInk=mk('path',{
-    fill:'none',stroke:'#100702','stroke-width':'2.25','stroke-linejoin':'round',
+    fill:'none',stroke:'#1b0e07','stroke-width':'2.25','stroke-linejoin':'round',
     'stroke-linecap':'round','vector-effect':'non-scaling-stroke'
   });
   const jointsInk=mk('path',{
@@ -5113,6 +5336,52 @@ $('targetPoints').value='30';$('florEnabled').checked=false;$('menuDifficulty').
     // No se dibujan rayas decorativas dentro de las diagonales.
     // Solo quedan las juntas reales entre cada diagonal y los tablones rectos.
   }
+
+  // Se invoca antes de revelar el marco para que el contorno y la sombra
+  // ya estén dibujados en el primer fotograma visible.
+  window.__trucoUpdateWoodFrameFinish = update;
+
+  let preparePromise=null;
+  window.__prepareTrucoWoodFrame=()=>{
+    if(preparePromise)return preparePromise;
+    const rectNow=frame.getBoundingClientRect();
+    if(frame.dataset.prepared==='1' && rectNow.width>80 && rectNow.height>80) return Promise.resolve(true);
+    frame.classList.add('wood-frame-preparing');
+    const waitForTexture=img=>new Promise(resolve=>{
+      let settled=false;
+      const done=()=>{if(settled)return;settled=true;resolve();};
+      if(img.complete){
+        if(img.naturalWidth&&typeof img.decode==='function')img.decode().catch(()=>{}).finally(done);
+        else done();
+        return;
+      }
+      img.addEventListener('load',()=>{
+        if(typeof img.decode==='function')img.decode().catch(()=>{}).finally(done);
+        else done();
+      },{once:true});
+      img.addEventListener('error',done,{once:true});
+      setTimeout(done,6000);
+    });
+    const nextFrame=()=>new Promise(resolve=>requestAnimationFrame(resolve));
+    preparePromise=Promise.all([...frame.querySelectorAll('.wood-plank-texture')].map(waitForTexture))
+      .then(async()=>{
+        await nextFrame();
+        window.__trucoUpdateWoodFrameGeometry?.();
+        update();
+        await nextFrame();
+        window.__trucoUpdateWoodFrameGeometry?.();
+        update();
+        frame.dataset.prepared='1';
+        frame.classList.remove('wood-frame-preparing');
+        return true;
+      })
+      .catch(()=>{
+        frame.classList.remove('wood-frame-preparing');
+        return false;
+      })
+      .finally(()=>{preparePromise=null;});
+    return preparePromise;
+  };
 
   let raf=0;
   const schedule=()=>{
