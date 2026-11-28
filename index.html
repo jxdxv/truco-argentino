@@ -3318,7 +3318,7 @@ function animateScoreSide(index,target){
   const step=now=>{
    if(!started)started=now;
    const progress=Math.min(1,(now-started)/duration),eased=1-Math.pow(1-progress,3);
-   const value=progress>=1?target:Math.min(target,from+Math.floor(delta*eased));
+   const value=progress>=1?target:Math.min(target,from+Math.max(1,Math.round(delta*eased)));
    if(value!==last){last=value;scoreDisplayValues[index]=value;updateScoreSide(index,value);}
    if(progress<1)scoreAnimationFrames[index]=requestAnimationFrame(step);
    else{scoreAnimationFrames[index]=0;scoreDisplayValues[index]=target;updateScoreSide(index,target);if(scoreAnimationResolvers[index])scoreAnimationResolvers[index]();scoreAnimationResolvers[index]=null;}
