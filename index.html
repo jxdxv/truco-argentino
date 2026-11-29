@@ -2616,6 +2616,11 @@ body :where(h1,h2,h3,h4,h5,h6,p,span,div,label,button,small,strong,b,em,i,li,a,o
 }
 </style>
 
+<style id="menu-ai-difficulty-label-alignment">
+/* Alinea únicamente el rótulo de dificultad con su selector. */
+#menuDifficultyField{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)!important;align-items:center!important;}
+#menuDifficultyField>span{display:block;white-space:nowrap;justify-self:start;align-self:center;line-height:1.25;}
+</style>
 </head>
 <body>
 <div id="assetPreloader" role="status" aria-live="polite">
