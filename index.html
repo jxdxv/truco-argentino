@@ -2625,11 +2625,20 @@ body :where(h1,h2,h3,h4,h5,h6,p,span,div,label,button,small,strong,b,em,i,li,a,o
 #playerHand .card,#playerHand .card *{ -webkit-user-drag:none!important; user-select:none!important; }
 #playerHand .card img,#playerHand .card svg{ pointer-events:none!important; }
 </style>
+
+<style id="replace-spade-branding-with-icon">
+/* Identidad visual unificada: usa el icon.png local del proyecto. */
+.loader-mark-image{display:block;width:74px;height:74px;object-fit:contain;margin:0 auto 12px;filter:drop-shadow(0 4px 10px #0008)}
+.menu-brand-image{display:block;width:clamp(150px,24vw,230px);height:clamp(150px,24vw,230px);object-fit:contain;margin:0 auto 14px;filter:drop-shadow(0 8px 18px #0006)}
+.game-brand-image{display:block;width:clamp(42px,5vw,62px);height:clamp(42px,5vw,62px);object-fit:contain;flex:0 0 auto;filter:drop-shadow(0 2px 5px #0005)}
+.brand{gap:10px!important}
+@media(max-width:760px){.menu-brand-image{width:clamp(128px,38vw,180px);height:clamp(128px,38vw,180px)}.game-brand-image{width:34px;height:34px}}
+</style>
 </head>
 <body>
 <div id="assetPreloader" role="status" aria-live="polite">
  <div class="loader-panel">
-  <div class="loader-mark">♠</div>
+  <img class="loader-mark-image" src="./icon.png" alt="Truco Argentino">
   <h2>PREPARANDO LA BARAJA</h2>
   <p>Estamos cargando las cartas para que la partida empiece más rápido.</p>
   <div class="loader-track"><div class="loader-fill" id="assetLoaderFill"></div></div>
@@ -2652,9 +2661,8 @@ body :where(h1,h2,h3,h4,h5,h6,p,span,div,label,button,small,strong,b,em,i,li,a,o
       </div>
     </div>
     <input type="hidden" id="gameMode" value="ai">
-    <div class="menu-mark">♠</div>
+    <img class="menu-brand-image" src="./icon.png" alt="Truco Argentino">
     <div class="menu-kicker">BARAJA española · 40 naipes</div>
-    <h1>TRUCO <span>ARGENTINO</span></h1>
     <p class="menu-intro">Una mesa, tres cartas y una buena mentira.</p>
     <div class="menu-rule"></div>
     <div class="menu-common-options">
@@ -2735,7 +2743,7 @@ body :where(h1,h2,h3,h4,h5,h6,p,span,div,label,button,small,strong,b,em,i,li,a,o
 </div>
 <div class="app" id="gameApp">
   <header class="topbar">
-    <div class="brand"><div class="brand-mark">♠</div><div><div class="brand-title">TRUCO ARGENTINO</div><div class="brand-sub" id="gameConfigLine">Mano a mano · 30 puntos · Sin flor</div></div></div>
+    <div class="brand"><img class="game-brand-image" src="./icon.png" alt="Truco Argentino"><div class="brand-sub" id="gameConfigLine">Mano a mano · 30 puntos · Sin flor</div></div>
     <div class="top-tools"><button class="menu-icon-btn game-sound-toggle" id="soundToggleGame" type="button" aria-label="Desactivar sonidos" title="Desactivar sonidos"><img src="./svg/speaker.svg" alt=""><span class="sound-slash" aria-hidden="true"></span></button><button class="new-btn menu-return" id="menuBtn">MENÚ PRINCIPAL</button></div>
   </header>
   <section class="scorebar">
