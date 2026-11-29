@@ -1,14 +1,14 @@
 # 🇦🇷 Truco Argentino
 
 <p align="center">
-  <img src="icon.png" alt="Truco Argentino Logo" width="150">
+  <img src="icon.png" alt="Truco Argentino Logo" width="220">
 </p>
 
-<h3 align="center">El clásico juego de cartas argentino, ahora en tu navegador.</h3>
+<h2 align="center">El clásico juego de cartas argentino, ahora en tu navegador.</h2>
 
 <p align="center">
   <a href="https://jxdxv.github.io/truco-argentino/">
-    <strong>🃏 JUGAR AHORA</strong>
+    <img src="https://img.shields.io/badge/🃏_JUGAR_AHORA-2ea44f?style=for-the-badge" height="65">
   </a>
 </p>
 
