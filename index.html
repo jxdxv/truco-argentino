@@ -2621,6 +2621,10 @@ body :where(h1,h2,h3,h4,h5,h6,p,span,div,label,button,small,strong,b,em,i,li,a,o
 #menuDifficultyField{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)!important;align-items:center!important;}
 #menuDifficultyField>span{display:block;white-space:nowrap;justify-self:start;align-self:center;line-height:1.25;}
 </style>
+<style id="hand-card-drag-isolation-fix">
+#playerHand .card,#playerHand .card *{ -webkit-user-drag:none!important; user-select:none!important; }
+#playerHand .card img,#playerHand .card svg{ pointer-events:none!important; }
+</style>
 </head>
 <body>
 <div id="assetPreloader" role="status" aria-live="polite">
@@ -5004,10 +5008,14 @@ let handDragConsumedClick=false;
   if(ev.button!==0&&ev.pointerType==='mouse')return;
   const card=ev.target.closest('.card[data-index]');if(!card||card.classList.contains('disabled'))return;
   if(!state||state.dealing||state.turn!==localPlayer||state.handOver||(isMultiplayer()&&state.animatingCard)||state.envidoRevealing||state.envidoPending||state.trucoPending||state.florPending||mustAnnounceFlor(localPlayer))return;
+  // El gesto pertenece a la carta completa, nunca al recurso SVG interno.
+  ev.preventDefault();
+  card.draggable=false;
+  card.querySelectorAll('img,svg').forEach(node=>{node.draggable=false;node.setAttribute('draggable','false');});
   const rect=card.getBoundingClientRect();
   drag={pointerId:ev.pointerId,card,index:Number(card.dataset.index),startX:ev.clientX,startY:ev.clientY,rect,feltRect:felt.getBoundingClientRect(),ghost:null,started:false,lastX:ev.clientX,lastY:ev.clientY};
   try{card.setPointerCapture(ev.pointerId);}catch(_){ }
- },{passive:true});
+ },{passive:false});
  hand.addEventListener('pointermove',ev=>{
   const d=drag;if(!d||ev.pointerId!==d.pointerId)return;
   d.lastX=ev.clientX;d.lastY=ev.clientY;
@@ -5245,7 +5253,7 @@ $('targetPoints').value='30';$('florEnabled').checked=false;$('menuDifficulty').
  };
  lock(document);
  document.addEventListener('dragstart',event=>{
-  const node=event.target?.closest?.('img,svg');
+  const node=event.target?.closest?.('#playerHand .card, #playerHand .card img, #playerHand .card svg, img, svg');
   if(node){event.preventDefault();event.stopPropagation();}
  },true);
  if(typeof MutationObserver!=='undefined'){
