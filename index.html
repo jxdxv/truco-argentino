@@ -2634,6 +2634,50 @@ body :where(h1,h2,h3,h4,h5,h6,p,span,div,label,button,small,strong,b,em,i,li,a,o
 .brand{gap:10px!important}
 @media(max-width:760px){.menu-brand-image{width:clamp(128px,38vw,180px);height:clamp(128px,38vw,180px)}.game-brand-image{width:34px;height:34px}}
 </style>
+
+<style id="fix-menu-texture-zoom-and-compact-logo">
+/* La textura se mantiene dentro del marco y no queda detrás del fondo al cambiar el zoom. */
+.menu-card{
+  position:relative!important;
+  isolation:isolate!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  background:rgba(4,66,15,.16)!important;
+  background-clip:padding-box!important;
+  border-radius:13px!important;
+}
+.menu-card::before{
+  content:""!important;
+  position:absolute!important;
+  inset:0!important;
+  z-index:0!important;
+  pointer-events:none!important;
+  border-radius:inherit!important;
+  background-image:var(--truco-felt-url,url("./assets/background.png"))!important;
+  background-position:center center!important;
+  background-size:cover!important;
+  background-repeat:no-repeat!important;
+  opacity:.82!important;
+}
+.menu-card>*{position:relative!important;z-index:1!important}
+/* Logo más compacto: reduce la altura del bloque y deja más espacio a los controles. */
+.menu-brand-image{
+  width:clamp(128px,19vw,190px)!important;
+  height:clamp(128px,19vw,190px)!important;
+  object-fit:contain!important;
+  margin:0 auto 8px!important;
+}
+@media(max-width:760px){
+  .menu-brand-image{width:clamp(112px,32vw,150px)!important;height:clamp(112px,32vw,150px)!important;margin-bottom:7px!important}
+}
+</style>
+
+<style id="smaller-in-game-brand-logo">
+/* Reduce solo el icono de la barra superior durante la partida. */
+.game-brand-image{width:30px!important;height:30px!important;max-width:30px!important;max-height:30px!important;flex:0 0 30px!important;object-fit:contain!important}
+.brand{gap:7px!important}
+@media(max-width:760px){.game-brand-image{width:24px!important;height:24px!important;max-width:24px!important;max-height:24px!important;flex-basis:24px!important}}
+</style>
 </head>
 <body>
 <div id="assetPreloader" role="status" aria-live="polite">
