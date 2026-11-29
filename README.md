@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="https://jxdxv.github.io/truco-argentino/">
-    <img src="https://img.shields.io/badge/🃏_JUGAR_AHORA-2ea44f?style=for-the-badge" height="65">
+    <img src="https://img.shields.io/badge/🃏_JUGAR_AHORA-2ea44f?style=for-the-badge&labelColor=2ea44f&color=2ea44f" height="90" width="400">
   </a>
 </p>
 
