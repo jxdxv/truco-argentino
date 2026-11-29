@@ -2672,11 +2672,46 @@ body :where(h1,h2,h3,h4,h5,h6,p,span,div,label,button,small,strong,b,em,i,li,a,o
 }
 </style>
 
-<style id="smaller-in-game-brand-logo">
-/* Reduce solo el icono de la barra superior durante la partida. */
-.game-brand-image{width:30px!important;height:30px!important;max-width:30px!important;max-height:30px!important;flex:0 0 30px!important;object-fit:contain!important}
-.brand{gap:7px!important}
-@media(max-width:760px){.game-brand-image{width:24px!important;height:24px!important;max-width:24px!important;max-height:24px!important;flex-basis:24px!important}}
+<style id="balanced-in-game-brand-logo">
+/* Recupera la proporción compacta original de la cabecera y aumenta apenas el logo respecto del ajuste anterior. No modifica la altura de la barra, la configuración ni la mesa. */
+.game-brand-image{width:38px!important;height:38px!important;max-width:38px!important;max-height:38px!important;flex:0 0 38px!important;object-fit:contain!important}
+.brand{gap:10px!important}
+@media(max-width:760px){.game-brand-image{width:30px!important;height:30px!important;max-width:30px!important;max-height:30px!important;flex-basis:30px!important}}
+</style>
+
+<style id="slightly-darker-felt-and-tighter-game-config">
+/* Oscurece apenas la textura del paño, tanto en la mesa como en los paneles del menú. */
+#felt.felt{
+  background-image:linear-gradient(rgba(0,0,0,.085),rgba(0,0,0,.085)),var(--truco-felt-url,url("./assets/background.png"))!important;
+  background-color:#04420f!important;
+}
+.menu-card::before{
+  background-image:linear-gradient(rgba(0,0,0,.085),rgba(0,0,0,.085)),var(--truco-felt-url,url("./assets/background.png"))!important;
+}
+/* Acerca levemente la configuración (VS. IA, puntos y flor) al logo. */
+.brand{gap:6px!important}
+</style>
+<style id="compact-header-and-scorebar-for-more-table-space">
+/* Compacta verticalmente la cabecera y el marcador: acerca el logo/configuración
+   al nombre y avatar del jugador, y libera un poco más de altura para la mesa. */
+#gameApp.active .topbar{
+  height:37px!important;
+  flex-basis:37px!important;
+}
+#gameApp.active .scorebar{
+  padding-top:1px!important;
+  padding-bottom:2px!important;
+}
+@media(max-width:760px){
+  #gameApp.active .topbar{
+    height:36px!important;
+    flex-basis:36px!important;
+  }
+  #gameApp.active .scorebar{
+    padding-top:0!important;
+    padding-bottom:1px!important;
+  }
+}
 </style>
 </head>
 <body>
