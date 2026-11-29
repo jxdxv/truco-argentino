@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="https://jxdxv.github.io/truco-argentino/">
-    <img src="https://placehold.co/500x100/2ea44f/ffffff?text=🃏+JUGAR+AHORA" alt="JUGAR AHORA" width="400">
+    <img src="./play.png" alt="JUGAR AHORA" width="450">
   </a>
 </p>
 
