@@ -70,7 +70,25 @@ El proyecto utiliza tecnologías web:
 
 ## 📸 Capturas
 
-<!-- Agregar capturas del juego en esta sección -->
+## 📸 Capturas
+
+<p align="center">
+  <img src="screenshots/game.png" width="80%" alt="Gameplay">
+  <br>
+  <em>En juego.</em>
+</p>
+
+<p align="center">
+  <img src="screenshots/menu_ia.png" width="80%" alt="Menú VS. IA">
+  <br>
+  <em>Menú VS. IA.</em>
+</p>
+
+<p align="center">
+  <img src="screenshots/menu_mp.png" width="80%" alt="Menú multijugador">
+  <br>
+  <em>Menú multijugador online.</em>
+</p>
 
 ## 🚀 Desarrollo
 
